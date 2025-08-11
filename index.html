@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Yard - Gaming, Cocktails, Dining & Pet-Friendly Cafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-green': '#013220',
+                        'brand-gold': '#FFD700',
+                    },
+                    fontFamily: {
+                        'heading': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    },
+                    screens: {
+                        'xs': '480px',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .gradient-overlay {
+            background: linear-gradient(135deg, rgba(1, 50, 32, 0.85) 0%, rgba(0, 0, 0, 0.7) 100%);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(1, 50, 32, 0.25);
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slider-container {
+            scroll-behavior: smooth;
+        }
+        .hero-text {
+            text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.6);
+        }
+        .masonry-grid {
+            column-count: 3;
+            column-gap: 1.5rem;
+        }
+        body {
+            background: linear-gradient(to bottom, #000000, #013220);
+        }
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+            .hero-text {
+                font-size: 2.5rem;
+            }
+            .slider-container {
+                scroll-snap-type: x mandatory;
+            }
+            .slider-container > div {
+                width: 80vw;
+            }
+        }
+        @media (max-width: 480px) {
+            .masonry-grid {
+                column-count: 1;
+            }
+            .hero-text {
+                font-size: 2rem;
+            }
+            .slider-container > div {
+                width: 90vw;
+            }
+            .font-heading {
+                font-size: clamp(2rem, 8vw, 3rem);
+            }
+            .text-xl {
+                font-size: clamp(1rem, 4vw, 1.25rem);
+            }
+            .text-lg {
+                font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+            }
+            button, a.button {
+                padding: 0.75rem 1.5rem;
+                font-size: clamp(0.9rem, 3.5vw, 1rem);
+            }
+        }
+    </style>
+</head>
+<body class="font-body bg-black text-white antialiased">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-40 bg-black/95 backdrop-blur-lg border-b border-brand-gold/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center">
+                    <div class="text-brand-gold font-heading text-2xl xs:text-3xl font-bold tracking-tight">
+                        The Yard
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#about" class="text-white hover:text-brand-gold transition-colors duration-300 font-medium text-base">About</a>
+                    <a href="#features" class="text-white hover:text-brand-gold transition-colors duration-300 font-medium text-base">Features</a>
+                    <a href="#events" class="text-white hover:text-brand-gold transition-colors duration-300 font-medium text-base">Events</a>
+                    <a href="#menu" class="text-white hover:text-brand-gold transition-colors duration-300 font-medium text-base">Menu</a>
+                    <a href="#contact" class="text-white hover:text-brand-gold transition-colors duration-300 font-medium text-base">Contact</a>
+                </div>
+                <button id="mobile-menu-toggle" class="md:hidden text-white focus:outline-none p-2">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu-overlay" 
+         class="fixed inset-0 bg-black/60 z-[45] hidden md:hidden">
+    </div>
+
+    <!-- Mobile Menu Panel -->
+    <div id="mobile-menu" 
+         class="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-brand-green/95 backdrop-blur-sm
+                transform translate-x-full transition-transform duration-300 ease-in-out 
+                md:hidden 
+                flex flex-col items-center justify-center space-y-8 text-white text-xl font-medium">
+        
+        <button id="mobile-menu-close" class="absolute top-5 right-5 text-white p-2">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        
+        <a href="#about" class="hover:text-brand-gold transition-colors">About</a>
+        <a href="#features" class="hover:text-brand-gold transition-colors">Features</a>
+        <a href="#events" class="hover:text-brand-gold transition-colors">Events</a>
+        <a href="#menu" class="hover:text-brand-gold transition-colors">Menu</a>
+        <a href="#contact" class="hover:text-brand-gold transition-colors">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('hero-placeholder.jpg');">
+        </div>
+        <div class="gradient-overlay absolute inset-0"></div>
+        <div class="relative z-10 text-center px-4 sm:px-6 max-w-5xl mx-auto">
+            <h1 class="hero-text font-heading text-4xl xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-6 leading-none tracking-tight">
+                What's Your 
+                <span class="text-brand-gold">Scene</span>?
+            </h1>
+            <p class="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl mb-8 sm:mb-10 font-light tracking-wider opacity-90">
+                Gaming • Cocktails • Dining • Pet-Friendly Cafe
+            </p>
+            <button onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})" 
+                    class="bg-brand-gold text-brand-green px-6 sm:px-8 md:px-10 py-3 sm:py-4 rounded-full text-base sm:text-lg md:text-xl font-bold hover:bg-yellow-400 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl">
+                Book Your Table
+            </button>
+        </div>
+        <div class="absolute bottom-8 sm:bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 sm:w-8 h-6 sm:h-8 text-brand-gold opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About The Yard -->
+    <section id="about" class="py-12 sm:py-16 lg:py-24 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+                <div class="fade-in order-last lg:order-first">
+                    <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-6 sm:mb-8 text-brand-gold leading-tight">
+                        Discover The Yard
+                    </h2>
+                    <p class="text-base sm:text-lg text-gray-200 leading-relaxed mb-4 sm:mb-6 font-light">
+                        The Yard is the ultimate urban sanctuary where high-stakes gaming converges with artisanal cocktails, exquisite dining, and a welcoming pet-friendly cafe. Designed for vibrant nightlife enthusiasts, we offer an immersive experience that blends adrenaline-pumping entertainment with relaxed socializing.
+                    </p>
+                    <p class="text-base sm:text-lg text-gray-200 leading-relaxed mb-6 sm:mb-8 font-light">
+                        From competitive gaming tournaments in our cutting-edge lounge to savoring handcrafted cocktails at our sleek bar, or unwinding with your pet at Revive Cafe – The Yard caters to every facet of modern city life. Join us for an evening that redefines leisure and luxury.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Immersive Gaming</span>
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Craft Mixology</span>
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Pet Paradise</span>
+                    </div>
+                </div>
+                <div class="fade-in">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl">
+                        <img src="image1.jpg" alt="The Yard Venue" class="w-full h-auto object-cover aspect-[4/3]">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-green/40 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Features Grid -->
+    <section id="features" class="py-12 sm:py-16 lg:py-24 bg-black/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16 fade-in">
+                <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 text-brand-gold leading-tight">
+                    Our Signature Experiences
+                </h2>
+                <p class="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto font-light">
+                    Curated features that make The Yard the premier destination for entertainment and relaxation in the city.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Gaming Lounge</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">High-end consoles, VR setups, and multiplayer arenas for epic gaming sessions with friends.</p>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.093-.235-7.071-.671-1.716-.293-2.299-2.379-1.067-3.611L5.25 15.3" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Signature Cocktails</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">Innovative mixology with premium spirits, fresh ingredients, and thematic drinks inspired by gaming culture.</p>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-3.72 3.001 3.001 0 01-.381-1.03m17.25 4.75V21m-17.25-11.65V3m17.25 7.35V3" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Gourmet Dining</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">Fusion cuisine blending global flavors with local ingredients, perfect for sharing during game nights.</p>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Pet-Friendly Cafe</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">A serene space for you and your pets, with specialty coffees and pet-safe treats.</p>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.775a9 9 0 00-6.367-.247l1.795 5.968.007.027c.428 1.69 1.186 3.013 2.344 3.909.791.61 1.567.683 2.1.247l.034-.01c.638-.178 1.649-.15 2.535.55l-2.158 3.062a9 9 0 00-2.287-13.5M6.367 4.775a9 9 0 0112.485.248L7.965 20.957a9 9 0 01-12.485-12.248l10.887-4.934z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Live Events</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">Weekly DJ sets, live music, and themed nights to keep the energy high.</p>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 p-6 sm:p-8 rounded-3xl text-center fade-in">
+                    <div class="w-16 sm:w-20 h-16 sm:h-20 bg-brand-gold/10 rounded-full mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                        <svg class="w-8 sm:w-10 h-8 sm:h-10 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-bold mb-4 text-brand-gold">Outdoor Seating</h3>
+                    <p class="text-gray-300 font-light text-sm sm:text-base">Spacious terrace with ambient lighting for al fresco dining and drinks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events & Nights Section -->
+    <section id="events" class="py-12 sm:py-16 lg:py-24 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16 fade-in">
+                <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 text-brand-gold leading-tight">
+                    Events & Nights
+                </h2>
+                <p class="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto font-light">
+                    Join us for electrifying events that bring the community together in style.
+                </p>
+            </div>
+            <div class="relative fade-in">
+                <div id="events-slider" class="slider-container flex gap-4 sm:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory">
+                    <div class="flex-shrink-0 w-[85vw] sm:w-[45vw] md:w-[30vw] bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden card-hover snap-center">
+                        <img src="image2.jpg" alt="Ladies Night" class="w-full h-48 sm:h-64 object-cover">
+                        <div class="p-6 sm:p-8">
+                            <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Ladies Night</h3>
+                            <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Exclusive deals on cocktails and free entry to gaming zones for ladies.</p>
+                            <span class="text-xs sm:text-sm text-brand-gold font-medium uppercase tracking-wide">Every Wednesday, 8PM Onwards</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 w-[85vw] sm:w-[45vw] md:w-[30vw] bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden card-hover snap-center">
+                        <img src="karok.jpg" alt="Karaoke" class="w-full h-48 sm:h-64 object-cover">
+                        <div class="p-6 sm:p-8">
+                            <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Karaoke Nights</h3>
+                            <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Belt out your favorites with live backing and themed playlists.</p>
+                            <span class="text-xs sm:text-sm text-brand-gold font-medium uppercase tracking-wide">Thursdays, 9PM</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 w-[85vw] sm:w-[45vw] md:w-[30vw] bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden card-hover snap-center">
+                        <img src="dj.jpg" alt="DJ Nights" class="w-full h-48 sm:h-64 object-cover">
+                        <div class="p-6 sm:p-8">
+                            <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">DJ Nights</h3>
+                            <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Top DJs spinning electronic, hip-hop, and house beats all night long.</p>
+                            <span class="text-xs sm:text-sm text-brand-gold font-medium uppercase tracking-wide">Fridays & Saturdays, 10PM</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 w-[85vw] sm:w-[45vw] md:w-[30vw] bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden card-hover snap-center">
+                        <img src="image4.jpg" alt="Gaming Tournaments" class="w-full h-48 sm:h-64 object-cover">
+                        <div class="p-6 sm:p-8">
+                            <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Gaming Tournaments</h3>
+                            <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Compete in popular games for prizes and bragging rights.</p>
+                            <span class="text-xs sm:text-sm text-brand-gold font-medium uppercase tracking-wide">Sundays, 7PM</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center mt-8 sm:mt-10 gap-4 sm:gap-6">
+                    <button onclick="document.getElementById('events-slider').scrollBy({left: -window.innerWidth * 0.8, behavior: 'smooth'})" class="bg-brand-gold/80 text-brand-green p-2 sm:p-3 rounded-full hover:bg-brand-gold transition-all duration-300 shadow-md">
+                        <svg class="w-5 sm:w-6 h-5 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <button onclick="document.getElementById('events-slider').scrollBy({left: window.innerWidth * 0.8, behavior: 'smooth'})" class="bg-brand-gold/80 text-brand-green p-2 sm:p-3 rounded-full hover:bg-brand-gold transition-all duration-300 shadow-md">
+                        <svg class="w-5 sm:w-6 h-5 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Highlights -->
+    <section id="menu" class="py-12 sm:py-16 lg:py-24 bg-black/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16 fade-in">
+                <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 text-brand-gold leading-tight">
+                    Menu Highlights
+                </h2>
+                <p class="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto font-light">
+                    Indulge in our curated selection of dishes and drinks crafted for the discerning palate.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden fade-in">
+                    <img src="cock.jpg" alt="Pixel Punch Cocktail" class="w-full h-64 sm:h-72 object-cover">
+                    <div class="p-6 sm:p-8">
+                        <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Pixel Punch Cocktail</h3>
+                        <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Vodka, blue curacao, lemon, and edible glitter for a gaming-inspired glow.</p>
+                        <span class="text-brand-gold font-bold text-base sm:text-xl">$14 - $16</span>
+                    </div>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden fade-in">
+                    <img src="burg.jpg" alt="Gamer's Gourmet Burger" class="w-full h-64 sm:h-72 object-cover">
+                    <div class="p-6 sm:p-8">
+                        <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Gamer's Gourmet Burger</h3>
+                        <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Wagyu beef, truffle fries, and house-made aioli on a brioche bun.</p>
+                        <span class="text-brand-gold font-bold text-base sm:text-xl">$22 - $26</span>
+                    </div>
+                </div>
+                <div class="card-hover bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl overflow-hidden fade-in">
+                    <img src="latte.jpg" alt="Revive Cafe Latte" class="w-full h-64 sm:h-72 object-cover">
+                    <div class="p-6 sm:p-8">
+                        <h3 class="font-heading text-xl sm:text-2xl font-bold mb-3 text-brand-gold">Revive Cafe Latte</h3>
+                        <p class="text-gray-300 mb-4 font-light text-sm sm:text-base">Organic espresso with almond milk and a hint of vanilla, pet-friendly treats available.</p>
+                        <span class="text-brand-gold font-bold text-base sm:text-xl">$6 - $8</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-8 sm:mt-12 fade-in">
+                <button class="bg-brand-gold text-brand-green px-6 sm:px-8 md:px-10 py-3 sm:py-4 rounded-full text-base sm:text-lg md:text-xl font-bold hover:bg-yellow-400 transition-all duration-300 shadow-xl">
+                    View Full Menu
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pet-Friendly Cafe Highlight -->
+    <section class="py-12 sm:py-16 lg:py-24 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+                <div class="fade-in">
+                    <img src="pet1.jpg" alt="Revive Cafe" class="w-full h-auto rounded-3xl shadow-2xl object-cover aspect-[4/3]">
+                </div>
+                <div class="fade-in">
+                    <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-6 sm:mb-8 text-brand-gold leading-tight">
+                        Revive Cafe: Your Pet-Friendly Oasis
+                    </h2>
+                    <p class="text-base sm:text-lg text-gray-200 leading-relaxed mb-4 sm:mb-6 font-light">
+                        At Revive Cafe, we believe pets are family. Our dedicated space offers a tranquil environment where you can enjoy artisanal coffees, fresh pastries, and light bites while your furry companions relax in comfort.
+                    </p>
+                    <p class="text-base sm:text-lg text-gray-200 leading-relaxed mb-6 sm:mb-8 font-light">
+                        Featuring pet water stations, outdoor play areas, and specialized treats, it's the perfect spot for a midday break or casual meetup. Bring your dog or cat and experience hospitality that extends to all members of your pack.
+                    </p>
+                    <div class="flex flex-wrap gap-3 mb-6 sm:mb-10">
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Pet Treats Menu</span>
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Outdoor Lounge</span>
+                        <span class="bg-brand-green/80 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-brand-gold">Daily Specials</span>
+                    </div>
+                    <button class="bg-brand-gold text-brand-green px-6 sm:px-8 md:px-10 py-3 sm:py-4 rounded-full text-base sm:text-lg md:text-xl font-bold hover:bg-yellow-400 transition-all duration-300 shadow-xl">
+                        Visit Revive Cafe
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Photo & Video Gallery -->
+    <section class="py-12 sm:py-16 lg:py-24 bg-black/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16 fade-in">
+                <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 text-brand-gold leading-tight">
+                    Gallery & Videos
+                </h2>
+                <p class="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto font-light">
+                    Immerse yourself in the vibrant atmosphere of The Yard through our curated visuals.
+                </p>
+            </div>
+            <div class="fade-in">
+                <div class="masonry-grid">
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <img src="game.jpg" alt="Gaming Lounge" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <img src="cockb.jpg" alt="Cocktail Bar" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <!-- MODIFIED: Added id, loop, muted, playsinline and removed controls -->
+                        <video id="gallery-video" loop muted playsinline class="w-full h-auto">
+                            <source src="https://scontent.cdninstagram.com/o1/v/t16/f2/m86/AQOnR0uW37oIUVGK7u3vpZHOt0mihLMHVjxw6Tnngsu8GxMnHpgi4XvhU6CAq8L8KmNKLW2SHxihV8ZsMIwewSJII87xyTmoHTQ1aWk.mp4?stp=dst-mp4&efg=eyJxZV9ncm91cHMiOiJbXCJpZ193ZWJfZGVsaXZlcnlfdnRzX290ZlwiXSIsInZlbmNvZGVfdGFnIjoidnRzX3ZvZF91cmxnZW4uY2xpcHMuYzIuNzIwLmJhc2VsaW5lIn0&_nc_cat=111&vs=709870905161569_2715097986&_nc_vs=HBksFQIYUmlnX3hwdl9yZWVsc19wZXJtYW5lbnRfc3JfcHJvZC82QjQ0M0M2NUQxQzRCOTUyNUU2RTU5NTA4REY5OUE5RF92aWRlb19kYXNoaW5pdC5tcDQVAALIARIAFQIYOnBhc3N0aHJvdWdoX2V2ZXJzdG9yZS9HSEF6dEI0SGZPM3BXN01EQU5fcFFiYk5tOTFuYnFfRUFBQUYVAgLIARIAKAAYABsAFQAAJrj6uPL5%2FNM%2FFQIoAkMzLBdAQGZmZmZmZhgSZGFzaF9iYXNlbGluZV8xX3YxEQB1%2Fgdl5p0BAA%3D%3D&ccb=9-4&oh=00_AfVmZKy1CGSul_lcMXYCho532rW6Xkjox0UFiiXTijrrlw&oe=689BB94F&_nc_sid=10d13b" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <img src="dina.jpg" alt="Dining Area" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <img src="petcafe.jpg" alt="Pet Cafe" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mb-6 break-inside-avoid card-hover rounded-3xl overflow-hidden">
+                        <img src="out.jpg" alt="Outdoor Seating" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Location -->
+    <section id="contact" class="py-12 sm:py-16 lg:py-24 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16 fade-in">
+                <h2 class="font-heading text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 text-brand-gold leading-tight">
+                    Get in Touch
+                </h2>
+                <p class="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto font-light">
+                    We're here to make your visit unforgettable. Reach out or find us easily.
+                </p>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
+                <div class="fade-in">
+                    <iframe
+                        class="w-full h-80 sm:h-96 rounded-3xl shadow-2xl"
+                        src="https://www.google.com/maps?q=Bengaluru%2C+Karnataka%2C+India&z=13&output=embed"
+                        frameborder="0"
+                        allowfullscreen
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <button class="w-full mt-4 sm:mt-6 bg-brand-gold text-brand-green py-3 sm:py-4 rounded-full text-base sm:text-lg md:text-xl font-bold hover:bg-yellow-400 transition-all duration-300 shadow-xl">
+                        Get Directions
+                    </button>
+                </div>
+                <div class="fade-in">
+                    <div class="bg-gradient-to-br from-brand-green/90 to-gray-900 rounded-3xl p-6 sm:p-8 lg:p-10 h-full">
+                        <h3 class="font-heading text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-brand-gold">Contact Details</h3>
+                        <div class="space-y-6 sm:space-y-8">
+                            <div class="flex items-start">
+                                <div class="w-10 sm:w-12 h-10 sm:h-12 bg-brand-gold/10 rounded-full flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0">
+                                    <svg class="w-5 sm:w-6 h-5 sm:h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white mb-1 text-sm sm:text-base">Location</h4>
+                                    <p class="text-gray-300 font-light text-sm sm:text-base">Bangalore</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-10 sm:w-12 h-10 sm:h-12 bg-brand-gold/10 rounded-full flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0">
+                                    <svg class="w-5 sm:w-6 h-5 sm:h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a15.042 15.042 0 005.142 5.142l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white mb-1 text-sm sm:text-base">Phone</h4>
+                                    <p class="text-gray-300 font-light text-sm sm:text-base">990*******</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-10 sm:w-12 h-10 sm:h-12 bg-brand-gold/10 rounded-full flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0">
+                                    <svg class="w-5 sm:w-6 h-5 sm:h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white mb-1 text-sm sm:text-base">Email</h4>
+                                    <p class="text-gray-300 font-light text-sm sm:text-base">reservations@theyardvenue.com</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-10 sm:w-12 h-10 sm:h-12 bg-brand-gold/10 rounded-full flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0">
+                                    <svg class="w-5 sm:w-6 h-5 sm:h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white mb-2 text-sm sm:text-base">Hours</h4>
+                                    <ul class="text-gray-300 font-light text-xs sm:text-sm space-y-1">
+                                        <li><span class="font-medium">Bar & Gaming:</span> Mon-Thu 5PM-1AM | Fri-Sun 3PM-2AM</li>
+                                        <li><span class="font-medium">Dining:</span> Daily 5PM-11PM</li>
+                                        <li><span class="font-medium">Revive Cafe:</span> Daily 8AM-6PM</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-800/50">
+                            <h4 class="font-semibold text-white mb-4 text-sm sm:text-base">Connect With Us</h4>
+                            <div class="flex space-x-4 sm:space-x-6 justify-center">
+                                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                </a>
+                                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.41 3.58 8.06 8.21 8.88v-6.27h-2.48v-2.61h2.48v-1.99c0-2.45 1.49-3.78 3.67-3.78 1.04 0 1.94.08 2.2.11v2.55h-1.51c-1.18 0-1.41.56-1.41 1.38v1.81h2.82l-.37 2.61h-2.45V21c4.63-.82 8.21-4.47 8.21-8.96 0-5.5-4.46-9.96-9.96-9.96z"/></svg>
+                                </a>
+                                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.36 14.83c-.13 0-.26-.05-.36-.15-.29-.29-.29-.76 0-1.05l3.29-3.29-3.29-3.29c-.29-.29-.29-.76 0-1.05.29-.29.76-.29 1.05 0l3.82 3.82c.29.29.29.76 0 1.05l-3.82 3.82c-.1.1-.23.15-.36.15zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 sm:py-12 bg-black/90 text-center border-t border-brand-gold/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-brand-gold font-heading text-xl sm:text-2xl font-bold mb-4 sm:mb-6">
+                The Yard
+            </div>
+            <div class="flex flex-wrap justify-center space-x-4 sm:space-x-8 mb-4 sm:mb-6">
+                <a href="#about" class="text-gray-300 hover:text-brand-gold transition-colors font-light text-sm sm:text-base">About</a>
+                <a href="#features" class="text-gray-300 hover:text-brand-gold transition-colors font-light text-sm sm:text-base">Features</a>
+                <a href="#events" class="text-gray-300 hover:text-brand-gold transition-colors font-light text-sm sm:text-base">Events</a>
+                <a href="#menu" class="text-gray-300 hover:text-brand-gold transition-colors font-light text-sm sm:text-base">Menu</a>
+                <a href="#contact" class="text-gray-300 hover:text-brand-gold transition-colors font-light text-sm sm:text-base">Contact</a>
+            </div>
+            <div class="flex justify-center space-x-4 sm:space-x-6 mb-4 sm:mb-6">
+                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </a>
+                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.41 3.58 8.06 8.21 8.88v-6.27h-2.48v-2.61h2.48v-1.99c0-2.45 1.49-3.78 3.67-3.78 1.04 0 1.94.08 2.2.11v2.55h-1.51c-1.18 0-1.41.56-1.41 1.38v1.81h2.82l-.37 2.61h-2.45V21c4.63-.82 8.21-4.47 8.21-8.96 0-5.5-4.46-9.96-9.96-9.96z"/></svg>
+                </a>
+                <a href="#" class="text-brand-gold hover:text-yellow-400 transition-colors">
+                    <svg class="w-6 sm:w-8 h-6 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.36 14.83c-.13 0-.26-.05-.36-.15-.29-.29-.29-.76 0-1.05l3.29-3.29-3.29-3.29c-.29-.29-.29-.76 0-1.05.29-.29.76-.29 1.05 0l3.82 3.82c.29.29.29.76 0 1.05l-3.82 3.82c-.1.1-.23.15-.36.15zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+                </a>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-500 font-light">&copy; 2025 The Yard. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- REPLACED: Correct JavaScript for All Page Interactions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Fade-in effect for sections ---
+            const fadeElements = document.querySelectorAll('.fade-in');
+            const fadeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        fadeObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            fadeElements.forEach(el => fadeObserver.observe(el));
+
+            // --- FULLY RESPONSIVE Mobile Menu Logic ---
+            const menuToggle = document.getElementById('mobile-menu-toggle');
+            const mobileMenuPanel = document.getElementById('mobile-menu');
+            const menuOverlay = document.getElementById('mobile-menu-overlay');
+            const menuClose = document.getElementById('mobile-menu-close');
+            const navLinks = mobileMenuPanel.querySelectorAll('a');
+            const body = document.body;
+
+            const openMenu = () => {
+                // Show the menu panel and overlay
+                mobileMenuPanel.classList.remove('translate-x-full');
+                menuOverlay.classList.remove('hidden');
+                // Lock background scrolling
+                body.style.overflow = 'hidden';
+            };
+
+            const closeMenu = () => {
+                // Hide the menu panel and overlay
+                mobileMenuPanel.classList.add('translate-x-full');
+                menuOverlay.classList.add('hidden');
+                // Restore background scrolling
+                body.style.overflow = '';
+            };
+
+            // Event Listeners
+            menuToggle.addEventListener('click', openMenu);
+            menuClose.addEventListener('click', closeMenu);
+            menuOverlay.addEventListener('click', closeMenu); // Close menu when overlay is clicked
+            navLinks.forEach(link => {
+                link.addEventListener('click', closeMenu); // Close menu when a link is clicked
+            });
+
+            // --- Video Autoplay Logic ---
+            const video = document.getElementById('gallery-video');
+            if (video) {
+                const videoObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            // Use a promise to catch any errors if autoplay is blocked
+                            entry.target.play().catch(e => console.error("Video autoplay was prevented.", e));
+                        } else {
+                            entry.target.pause();
+                        }
+                    });
+                }, { 
+                    threshold: 0.5 // Start playing when 50% of the video is visible
+                }); 
+
+                videoObserver.observe(video);
+            }
+        });
+    </script>
+</body>
+</html>
